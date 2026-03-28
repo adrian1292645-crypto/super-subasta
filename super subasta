@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AuctionMaster PRO</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@700;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1a1a26;
+    --border: #2a2a3f;
+    --accent: #7c3aed;
+    --accent2: #06b6d4;
+    --green: #10b981;
+    --yellow: #f59e0b;
+    --red: #ef4444;
+    --text: #f1f5f9;
+    --muted: #64748b;
+    --mono: 'Space Mono', monospace;
+    --display: 'Syne', sans-serif;
+    --body: 'Inter', sans-serif;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--bg); color:var(--text); font-family:var(--body); min-height:100vh; }
+
+/* NAV */
+nav {
+background: #1e1e2e;
+border-bottom: 2px solid #3a3a5c;
+position: sticky; top:0; z-index:100;
+padding: 0 16px;
+box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+}
+.nav-inner { display:flex; align-items:center; justify-content:space-between; height:60px; max-width:800px; margin:0 auto; }
+.nav-logo { font-family:var(–display); font-size:15px; font-weight:900; letter-spacing:-0.5px; color:#ffffff; }
+.nav-logo span { color:#a78bfa; }
+.nav-tabs { display:flex; gap:4px; background:#13131f; padding:4px; border-radius:10px; border:1px solid #3a3a5c; }
+.nav-tab {
+font-family:var(–mono); font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px;
+padding:8px 14px; border-radius:7px; border:none; background:transparent; color:#94a3b8;
+cursor:pointer; transition:all 0.2s;
+}
+.nav-tab:hover { color:#ffffff; background:#2a2a45; }
+.nav-tab.active { color:#ffffff; background:var(–accent); box-shadow: 0 2px 10px rgba(124,58,237,0.5); }
+
+/* LAYOUT */
+.page { display:none; padding:16px; max-width:800px; margin:0 auto; }
+.page.active { display:block; }
+
+/* CARDS */
+.card {
+background:var(–surface); border:1px solid var(–border); border-radius:16px; padding:20px;
+margin-bottom:16px;
+}
+.card-title { font-family:var(–display); font-size:18px; font-weight:800; margin-bottom:16px; }
+
+/* INPUTS */
+label.field-label { display:block; font-family:var(–mono); font-size:9px; color:var(–muted); text-transform:uppercase; letter-spacing:1px; margin-bottom:6px; }
+input[type=number], input[type=text], textarea, select {
+width:100%; background:var(–surface2); border:1px solid var(–border); border-radius:10px;
+padding:10px 12px; color:var(–text); font-family:var(–body); font-size:13px; outline:none;
+transition:border-color 0.2s;
+}
+input:focus, textarea:focus { border-color:var(–accent); }
+
+/* BUTTONS */
+.btn {
+display:inline-flex; align-items:center; justify-content:center; gap:8px;
+font-family:var(–mono); font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:1px;
+padding:12px 20px; border-radius:10px; border:none; cursor:pointer; transition:all 0.2s; width:100%;
+}
+.btn-primary { background:var(–accent); color:white; }
+.btn-primary:hover { background:#6d28d9; transform:translateY(-1px); }
+.btn-green { background:var(–green); color:white; }
+.btn-ghost { background:var(–surface2); color:var(–muted); border:1px solid var(–border); }
+.btn-ghost:hover { color:var(–text); border-color:var(–accent); }
+.btn-danger { background:rgba(239,68,68,0.1); color:var(–red); border:1px solid rgba(239,68,68,0.2); }
+
+/* PUJA DISPLAY */
+.puja-box {
+background: linear-gradient(135deg, #1a0a3a 0%, #0a1a3a 100%);
+border: 1px solid var(–accent);
+border-radius:16px; padding:24px; text-align:center; margin:16px 0;
+position:relative; overflow:hidden;
+}
+.puja-box::before {
+content:’’; position:absolute; top:-50%; left:-50%; width:200%; height:200%;
+background: radial-gradient(circle, rgba(124,58,237,0.08) 0%, transparent 70%);
+pointer-events:none;
+}
+.puja-label { font-family:var(–mono); font-size:9px; color:var(–muted); text-transform:uppercase; letter-spacing:2px; margin-bottom:8px; }
+.puja-value { font-family:var(–display); font-size:48px; font-weight:900; color:var(–yellow); line-height:1; }
+.puja-warning { font-family:var(–mono); font-size:9px; color:var(–red); margin-top:6px; display:none; }
+
+/* GRID */
+.grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.grid-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; }
+
+/* STAT CARDS */
+.stat-card {
+background:var(–surface2); border:1px solid var(–border); border-radius:12px; padding:16px;
+}
+.stat-label { font-family:var(–mono); font-size:8px; color:var(–muted); text-transform:uppercase; letter-spacing:1px; margin-bottom:6px; }
+.stat-value { font-family:var(–display); font-size:24px; font-weight:800; }
+
+/* PROSPECTO CARD */
+.prospect-card {
+background:var(–surface); border:1px solid var(–border); border-radius:14px; padding:16px; margin-bottom:12px;
+border-left:3px solid var(–yellow); transition:border-color 0.2s;
+}
+.prospect-card:hover { border-left-color:var(–accent); }
+.prospect-title { font-family:var(–display); font-size:14px; font-weight:800; text-transform:uppercase; }
+.prospect-sub { font-family:var(–mono); font-size:9px; color:var(–muted); margin-top:3px; }
+.prospect-puja { font-family:var(–display); font-size:22px; font-weight:900; color:var(–accent2); }
+
+/* INV CARD */
+.inv-card {
+background:var(–surface); border:1px solid var(–border); border-radius:14px; padding:16px; margin-bottom:12px;
+}
+.inv-card.vendido { opacity:0.5; }
+.badge {
+display:inline-flex; align-items:center; font-family:var(–mono); font-size:8px; font-weight:700;
+text-transform:uppercase; letter-spacing:1px; padding:3px 10px; border-radius:20px;
+}
+.badge-green { background:rgba(16,185,129,0.15); color:var(–green); border:1px solid rgba(16,185,129,0.3); }
+.badge-red { background:rgba(239,68,68,0.15); color:var(–red); border:1px solid rgba(239,68,68,0.3); }
+
+/* AI PANEL */
+.ai-panel {
+background: linear-gradient(135deg, rgba(6,182,212,0.08), rgba(124,58,237,0.08));
+border:1px solid rgba(6,182,212,0.25); border-radius:14px; padding:16px; margin-top:12px;
+}
+.ai-header { display:flex; align-items:center; gap:8px; margin-bottom:10px; }
+.ai-dot { width:8px; height:8px; border-radius:50%; background:var(–accent2); animation:pulse 1.5s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+.ai-label { font-family:var(–mono); font-size:9px; color:var(–accent2); text-transform:uppercase; letter-spacing:1px; }
+.ai-result { font-family:var(–body); font-size:13px; color:var(–text); line-height:1.6; }
+.ai-loading { display:flex; gap:4px; align-items:center; }
+.ai-loading span { width:6px; height:6px; border-radius:50%; background:var(–accent2); animation:bounce 0.8s infinite; }
+.ai-loading span:nth-child(2) { animation-delay:0.15s; }
+.ai-loading span:nth-child(3) { animation-delay:0.3s; }
+@keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+
+/* FINANCE TABLE */
+.fin-row { padding:14px 16px; border-bottom:1px solid var(–border); display:flex; justify-content:space-between; align-items:center; }
+.fin-row:last-child { border-bottom:none; }
+
+/* ROI BAR */
+.roi-track { background:var(–surface2); border-radius:99px; height:8px; overflow:hidden; margin:10px 0; }
+.roi-fill { height:100%; background:linear-gradient(90deg, var(–accent), var(–accent2)); border-radius:99px; transition:width 0.8s ease; }
+
+/* MODAL */
+.modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.7); z-index:200; display:none; align-items:center; justify-content:center; padding:16px; backdrop-filter:blur(4px); }
+.modal-overlay.open { display:flex; }
+.modal-box { background:var(–surface); border:1px solid var(–border); border-radius:20px; padding:24px; width:100%; max-width:440px; max-height:90vh; overflow-y:auto; }
+.modal-title { font-family:var(–display); font-size:16px; font-weight:800; margin-bottom:16px; }
+
+/* DIVIDER */
+.divider { height:1px; background:var(–border); margin:16px 0; }
+
+/* CHART CONTAINER */
+.chart-wrap { position:relative; height:200px; margin-top:12px; }
+
+/* TEAM NOTES */
+.note-item { background:var(–surface2); border-radius:10px; padding:10px 12px; margin-bottom:8px; }
+.note-author { font-family:var(–mono); font-size:8px; color:var(–accent2); text-transform:uppercase; margin-bottom:3px; }
+.note-text { font-size:12px; color:var(–text); }
+.note-time { font-family:var(–mono); font-size:8px; color:var(–muted); margin-top:3px; }
+
+/* TEAM BAR */
+.team-bar { display:flex; gap:8px; margin-bottom:12px; }
+.team-select { background:var(–surface2); border:1px solid var(–border); border-radius:8px; padding:8px 10px; color:var(–text); font-family:var(–mono); font-size:10px; flex:1; outline:none; }
+
+/* GASTO ROW */
+.gasto-row { display:flex; gap:6px; margin-top:8px; }
+.gasto-row input { flex:1; }
+.gasto-row input:last-of-type { width:70px; flex:none; }
+.gasto-row button { background:var(–accent); border:none; color:white; border-radius:8px; padding:0 14px; cursor:pointer; font-weight:700; }
+
+img.car-img { width:100%; height:140px; object-fit:cover; border-radius:10px; margin-bottom:12px; }
+
+.empty-state { text-align:center; padding:48px 16px; color:var(–muted); }
+.empty-icon { font-size:40px; margin-bottom:12px; }
+.empty-text { font-family:var(–mono); font-size:10px; text-transform:uppercase; letter-spacing:1px; }
+
+datalist option { background:var(–surface); }
+</style>
+
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <div class="nav-logo">AUCTION<span>MASTER</span> PRO</div>
+    <div class="nav-tabs">
+      <button class="nav-tab active" onclick="showTab('calc')" id="btn-calc">Calc</button>
+      <button class="nav-tab" onclick="showTab('pros')" id="btn-pros">Mesa</button>
+      <button class="nav-tab" onclick="showTab('inv')" id="btn-inv">Inv</button>
+      <button class="nav-tab" onclick="showTab('dash')" id="btn-dash">Stats</button>
+    </div>
+  </div>
+</nav>
+
+<datalist id="marcas-sugeridas">
+  <option value="GMC"><option value="Jeep"><option value="Chevrolet">
+  <option value="Ford"><option value="Toyota"><option value="Honda">
+  <option value="Dodge"><option value="BMW"><option value="Mercedes">
+  <option value="Nissan"><option value="Kia"><option value="Hyundai">
+</datalist>
+
+<!-- ======================== CALCULADORA ======================== -->
+
+<div class="page active" id="sec-calc">
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+      <div class="card-title" style="margin:0;">Análisis de Puja</div>
+      <div style="text-align:right;">
+        <div style="font-family:var(--mono); font-size:8px; color:var(--muted); text-transform:uppercase;">T.C. Hoy</div>
+        <input type="number" id="tc" value="17.50" step="0.1" oninput="calculateInversa()"
+          style="width:64px; font-family:var(--mono); font-size:14px; font-weight:700; color:var(--accent2); background:transparent; border:none; text-align:right; outline:none;">
+      </div>
+    </div>
+
+```
+<div class="grid-3" style="margin-bottom:16px;">
+  <div><label class="field-label">Año</label><input type="number" id="auto-year" placeholder="2018"></div>
+  <div><label class="field-label">Marca</label><input type="text" id="auto-brand" list="marcas-sugeridas" placeholder="Marca"></div>
+  <div><label class="field-label">Modelo</label><input type="text" id="auto-model" placeholder="Modelo"></div>
+</div>
+
+<div class="grid-2" style="margin-bottom:16px;">
+  <div>
+    <label class="field-label" style="color:var(--green);">Precio Venta ($)</label>
+    <input type="number" id="venta" placeholder="25000" oninput="calculateInversa()" style="border-color:rgba(16,185,129,0.3);">
+  </div>
+  <div>
+    <label class="field-label" style="color:var(--accent);">Ganancia Deseada ($)</label>
+    <input type="number" id="ganancia" placeholder="3000" oninput="calculateInversa()" style="border-color:rgba(124,58,237,0.3);">
+  </div>
+</div>
+
+<div style="background:var(--surface2); border-radius:12px; padding:14px; margin-bottom:16px;">
+  <div class="grid-2" style="gap:8px;">
+    <input type="number" id="fee" placeholder="Fee Subasta $" oninput="calculateInversa()">
+    <input type="number" id="traslado" placeholder="Chófer / Grúa $" oninput="calculateInversa()">
+    <input type="number" id="importacion" placeholder="Importación $" oninput="calculateInversa()">
+    <input type="number" id="reparacion_est" placeholder="Reparación Est. $" oninput="calculateInversa()">
+    <input type="number" id="millas" placeholder="Millas" style="grid-column:span 2;">
+  </div>
+</div>
+
+<div class="puja-box">
+  <div class="puja-label">Puja Máxima Sugerida</div>
+  <div class="puja-value" id="puja-maxima">$0</div>
+  <div class="puja-warning" id="puja-warning">⚠ Puja negativa — revisa tus números</div>
+</div>
+
+<!-- AI VALUATION -->
+<div style="margin-bottom:16px;">
+  <label class="field-label" style="margin-bottom:6px;">API Key de Anthropic</label>
+  <input type="password" id="api-key" placeholder="sk-ant-api03-..." style="margin-bottom:8px; font-size:12px;">
+  <button class="btn btn-ghost" onclick="runAIValuation()" id="btn-ai">
+    <span>✦</span> Valuar con IA
+  </button>
+  <div class="ai-panel" id="ai-panel" style="display:none; margin-top:10px;">
+    <div class="ai-header">
+      <div class="ai-dot"></div>
+      <span class="ai-label">Análisis IA</span>
+    </div>
+    <div class="ai-result" id="ai-result"></div>
+  </div>
+</div>
+
+<button class="btn btn-primary" onclick="saveToProspectos()">
+  ＋ Registrar en Mesa de Subasta
+</button>
+```
+
+  </div>
+</div>
+
+<!-- ======================== PROSPECTOS ======================== -->
+
+<div class="page" id="sec-pros">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+    <h2 style="font-family:var(--display); font-size:20px; font-weight:900; text-transform:uppercase;">Mesa de Subasta</h2>
+    <span id="pros-count" style="font-family:var(--mono); font-size:10px; color:var(--muted);"></span>
+  </div>
+  <div id="lista-prospectos"></div>
+</div>
+
+<!-- ======================== INVENTARIO ======================== -->
+
+<div class="page" id="sec-inv">
+  <div class="card" id="stats-inventario" style="border-left:4px solid var(--green);"></div>
+  <div id="lista-inventario"></div>
+</div>
+
+<!-- ======================== DASHBOARD ======================== -->
+
+<div class="page" id="sec-dash">
+  <h2 style="font-family:var(--display); font-size:20px; font-weight:900; text-transform:uppercase; margin-bottom:16px;">Dashboard</h2>
+
+  <div class="grid-2" style="margin-bottom:16px;">
+    <div class="stat-card">
+      <div class="stat-label">Utilidad Neta</div>
+      <div class="stat-value" id="dash-utilidad" style="color:var(--green);">$0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">ROI Total</div>
+      <div class="stat-value" id="dash-roi" style="color:var(--accent);">0%</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">En Inventario</div>
+      <div class="stat-value" id="dash-inv-count" style="color:var(--accent2);">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Autos Vendidos</div>
+      <div class="stat-value" id="dash-vendidos">0</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title" style="font-size:14px;">ROI por Unidad</div>
+    <div class="chart-wrap"><canvas id="chart-roi"></canvas></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title" style="font-size:14px;">Inversión vs Venta</div>
+    <div class="chart-wrap"><canvas id="chart-inv-vs-venta"></canvas></div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <div class="card-title" style="font-size:14px; margin:0;">Historial de Ventas</div>
+      <span id="fin-count" style="font-family:var(--mono); font-size:9px; background:var(--accent); color:white; padding:2px 10px; border-radius:20px;">0</span>
+    </div>
+    <div id="tabla-finanzas"></div>
+
+```
+<div class="divider"></div>
+
+<div class="grid-2">
+  <div>
+    <div class="stat-label">Inversión Recuperada</div>
+    <div style="font-family:var(--display); font-size:18px; font-weight:800;" id="fin-inv-total">$0</div>
+  </div>
+  <div style="text-align:right;">
+    <div class="stat-label">Eficiencia (ROI)</div>
+    <div class="roi-track"><div class="roi-fill" id="roi-bar" style="width:0%"></div></div>
+    <div style="font-family:var(--mono); font-size:14px; font-weight:700; color:var(--accent);" id="roi-text">0%</div>
+  </div>
+</div>
+```
+
+  </div>
+</div>
+
+<!-- ======================== MODAL EDITAR PROSPECTO ======================== -->
+
+<div class="modal-overlay" id="modal-edit">
+  <div class="modal-box">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+      <div class="modal-title" id="edit-titulo"></div>
+      <button onclick="closeModal('modal-edit')" style="background:none; border:none; color:var(--muted); font-size:22px; cursor:pointer;">&times;</button>
+    </div>
+    <div class="ai-panel" style="margin-bottom:14px;">
+      <div style="font-family:var(--mono); font-size:9px; color:var(--muted); text-transform:uppercase; margin-bottom:4px;">Info de Puja</div>
+      <div id="edit-info-puja" style="font-size:13px;"></div>
+    </div>
+    <div class="grid-2" style="margin-bottom:12px;">
+      <div><label class="field-label">Precio Venta ($)</label><input type="number" id="edit-venta"></div>
+      <div><label class="field-label">Reparación ($)</label><input type="number" id="edit-reparacion"></div>
+      <div><label class="field-label">Ganancia Deseada ($)</label><input type="number" id="edit-ganancia"></div>
+    </div>
+    <div style="margin-bottom:12px;">
+      <label class="field-label">Notas</label>
+      <textarea id="edit-notas" rows="3" placeholder="Notas del equipo..."></textarea>
+    </div>
+    <!-- TEAM NOTES -->
+    <div style="margin-bottom:12px;">
+      <label class="field-label">Agregar Nota de Equipo</label>
+      <div class="team-bar">
+        <select class="team-select" id="note-author">
+          <option value="Yo">Yo</option>
+          <option value="Socio">Socio</option>
+          <option value="Evaluador">Evaluador</option>
+        </select>
+      </div>
+      <textarea id="note-text" rows="2" placeholder="Escribe una nota..." style="margin-bottom:8px;"></textarea>
+      <button class="btn btn-ghost" onclick="addTeamNote()" style="width:auto; padding:8px 16px; font-size:9px;">Agregar Nota</button>
+    </div>
+    <div id="team-notes-list" style="margin-bottom:14px;"></div>
+    <button class="btn btn-primary" onclick="applyEdit()">Guardar Cambios</button>
+  </div>
+</div>
+
+<!-- ======================== MODAL INVENTARIO ======================== -->
+
+<div class="modal-overlay" id="modal-inv">
+  <div class="modal-box">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+      <div class="modal-title" id="inv-modal-titulo"></div>
+      <button onclick="closeModal('modal-inv')" style="background:none; border:none; color:var(--muted); font-size:22px; cursor:pointer;">&times;</button>
+    </div>
+    <div id="inv-modal-body"></div>
+  </div>
+</div>
+
+<script>
+let prospectos = JSON.parse(localStorage.getItem('pros_v3')) || [];
+let inventario = JSON.parse(localStorage.getItem('inv_v3')) || [];
+let editingId = null;
+let chartRoi = null, chartInvVenta = null;
+
+// ===== CALC =====
+function calculateInversa() {
+  const v = parseFloat(document.getElementById('venta').value) || 0;
+  const g = parseFloat(document.getElementById('ganancia').value) || 0;
+  const f = parseFloat(document.getElementById('fee').value) || 0;
+  const t = parseFloat(document.getElementById('traslado').value) || 0;
+  const i = parseFloat(document.getElementById('importacion').value) || 0;
+  const r = parseFloat(document.getElementById('reparacion_est').value) || 0;
+  const puja = v - g - f - t - i - r;
+  document.getElementById('puja-maxima').innerText = `$${puja.toLocaleString(undefined, {minimumFractionDigits:2})}`;
+  document.getElementById('puja-warning').style.display = puja < 0 ? 'block' : 'none';
+  return puja;
+}
+
+async function runAIValuation() {
+  const yr = document.getElementById('auto-year').value;
+  const br = document.getElementById('auto-brand').value;
+  const md = document.getElementById('auto-model').value;
+  const ml = document.getElementById('millas').value;
+  const rep = document.getElementById('reparacion_est').value;
+  if (!yr && !br && !md) { alert('Llena al menos año, marca y modelo.'); return; }
+
+  const panel = document.getElementById('ai-panel');
+  const result = document.getElementById('ai-result');
+  panel.style.display = 'block';
+  result.innerHTML = `<div class="ai-loading"><span></span><span></span><span></span></div>`;
+  document.getElementById('btn-ai').disabled = true;
+
+  const prompt = `Eres un experto en valuación de autos usados para subasta en México. 
+Analiza este vehículo y da una valuación rápida:
+- Año: ${yr || 'N/A'}
+- Marca: ${br || 'N/A'}
+- Modelo: ${md || 'N/A'}
+- Millas: ${ml || 'N/A'}
+- Reparación estimada: $${rep || '0'}
+
+Responde en 4 líneas máximo, en español, con:
+1. Rango de precio de venta estimado en el mercado mexicano (pesos MXN)
+2. Demanda del mercado (Alta/Media/Baja) con 1 razón
+3. Un consejo clave para maximizar ganancia en subasta
+Sé directo y práctico.`;
+
+  const apiKey = document.getElementById('api-key').value.trim() || localStorage.getItem('anthropic_key') || '';
+  if (!apiKey) {
+    result.innerHTML = '<span style="color:var(--red);">Ingresa tu API Key de Anthropic primero.</span>';
+    panel.style.display = 'block';
+    document.getElementById('btn-ai').disabled = false;
+    return;
+  }
+  localStorage.setItem('anthropic_key', apiKey);
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    const data = await res.json();
+    if (data.error) {
+      result.innerHTML = `<span style="color:var(--red);">Error: ${data.error.message}</span>`;
+    } else {
+      const text = data.content?.map(b => b.text || '').join('') || 'Sin respuesta.';
+      result.innerHTML = text.replace(/\n/g, '<br>');
+    }
+  } catch(e) {
+    result.innerHTML = '<span style="color:var(--red);">Error de conexión. Verifica tu API Key y red.</span>';
+  }
+  document.getElementById('btn-ai').disabled = false;
+}
+
+function saveToProspectos() {
+  const yr = document.getElementById('auto-year').value || '20XX';
+  const br = document.getElementById('auto-brand').value || 'Auto';
+  const md = document.getElementById('auto-model').value || 'S/M';
+  const aiText = document.getElementById('ai-result')?.innerText || '';
+  prospectos.push({
+    id: Date.now(),
+    unidad: `${yr} ${br} ${md}`,
+    ventaEst: parseFloat(document.getElementById('venta').value) || 0,
+    gananciaDeseada: parseFloat(document.getElementById('ganancia').value) || 3000,
+    pujaMax: calculateInversa(),
+    fee: parseFloat(document.getElementById('fee').value) || 0,
+    traslado: parseFloat(document.getElementById('traslado').value) || 0,
+    impo: parseFloat(document.getElementById('importacion').value) || 0,
+    reparacionEst: parseFloat(document.getElementById('reparacion_est').value) || 0,
+    millas: document.getElementById('millas').value || 0,
+    notas: '',
+    teamNotes: [],
+    aiValuation: aiText
+  });
+  sync();
+  showTab('pros');
+}
+
+// ===== RENDER PROSPECTOS =====
+function renderProspectos() {
+  const el = document.getElementById('lista-prospectos');
+  document.getElementById('pros-count').innerText = `${prospectos.length} unidad${prospectos.length !== 1 ? 'es' : ''}`;
+  if (!prospectos.length) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-icon">🏷</div><div class="empty-text">Sin prospectos registrados</div></div>`;
+    return;
+  }
+  el.innerHTML = prospectos.map(p => `
+    <div class="prospect-card">
+      <div onclick="openEditProspecto(${p.id})" style="cursor:pointer;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:6px;">
+          <div>
+            <div class="prospect-title">${p.unidad}</div>
+            <div class="prospect-sub">${Number(p.millas).toLocaleString()} MI · REP: $${Number(p.reparacionEst).toLocaleString()}</div>
+          </div>
+          <div class="prospect-puja">$${Number(p.pujaMax).toLocaleString()}</div>
+        </div>
+        <div style="display:flex; gap:12px; font-family:var(--mono); font-size:9px; color:var(--muted);">
+          <span>VENTA: $${Number(p.ventaEst).toLocaleString()}</span>
+          <span>GANANCIA: $${Number(p.gananciaDeseada).toLocaleString()}</span>
+          ${p.teamNotes?.length ? `<span style="color:var(--accent2);">💬 ${p.teamNotes.length}</span>` : ''}
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; margin-top:12px; padding-top:12px; border-top:1px solid var(--border);">
+        <button class="btn btn-green" style="flex:1;" onclick="comprar(${p.id})">✓ Comprado</button>
+        <button class="btn btn-ghost" style="width:auto; padding:0 14px;" onclick="openEditProspecto(${p.id})">✎</button>
+        <button class="btn btn-danger" style="width:auto; padding:0 14px;" onclick="eliminarPros(${p.id})">✕</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ===== RENDER INVENTARIO =====
+function renderInventario() {
+  const container = document.getElementById('lista-inventario');
+  let capitalActivo = 0;
+  const sorted = [...inventario].sort((a,b) => a.estado === 'vendido' ? 1 : -1);
+
+  if (!sorted.length) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon">🚗</div><div class="empty-text">Sin autos en inventario</div></div>`;
+    document.getElementById('stats-inventario').innerHTML = `<div class="stat-label">Capital en Calle</div><div style="font-family:var(--display); font-size:28px; font-weight:900;">$0</div>`;
+    renderFinanzas();
+    return;
+  }
+
+  container.innerHTML = sorted.map(c => {
+    const inv = calcInversion(c);
+    if (c.estado !== 'vendido') capitalActivo += inv;
+    const isVendido = c.estado === 'vendido';
+    const ganEst = parseFloat(c.ventaEst) - inv;
+    const ganColor = ganEst >= 0 ? 'var(--green)' : 'var(--red)';
+    return `
+    <div class="inv-card ${isVendido ? 'vendido' : ''}">
+      ${c.fotos?.auto ? `<img src="${c.fotos.auto}" class="car-img">` : ''}
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <div style="font-family:var(--display); font-size:14px; font-weight:800; text-transform:uppercase;">${c.unidad}</div>
+        <button onclick="toggleEstado(${c.id})" class="badge ${isVendido ? 'badge-red' : 'badge-green'}">${isVendido ? 'VENDIDO' : 'DISPONIBLE'}</button>
+      </div>
+      <div class="grid-3" style="margin-bottom:12px;">
+        <label style="background:rgba(124,58,237,0.2); color:var(--accent); font-family:var(--mono); font-size:8px; font-weight:700; padding:8px; border-radius:8px; text-align:center; cursor:pointer; text-transform:uppercase;">
+          📷 Auto <input type="file" id="file-auto-${c.id}" class="hidden" style="display:none;" onchange="handleFile(${c.id},'auto')" accept="image/*">
+        </label>
+        <label style="background:${c.fotos?.id ? 'rgba(16,185,129,0.2)' : 'var(--surface2)'}; color:${c.fotos?.id ? 'var(--green)' : 'var(--muted)'}; font-family:var(--mono); font-size:8px; font-weight:700; padding:8px; border-radius:8px; text-align:center; cursor:pointer; text-transform:uppercase;">
+          🪪 ID <input type="file" id="file-id-${c.id}" class="hidden" style="display:none;" onchange="handleFile(${c.id},'id')" accept="image/*">
+        </label>
+        <label style="background:${c.fotos?.doc ? 'rgba(16,185,129,0.2)' : 'var(--surface2)'}; color:${c.fotos?.doc ? 'var(--green)' : 'var(--muted)'}; font-family:var(--mono); font-size:8px; font-weight:700; padding:8px; border-radius:8px; text-align:center; cursor:pointer; text-transform:uppercase;">
+          📄 Doc <input type="file" id="file-doc-${c.id}" class="hidden" style="display:none;" onchange="handleFile(${c.id},'doc')" accept="image/*">
+        </label>
+      </div>
+      <div class="grid-3" style="margin-bottom:12px; gap:8px;">
+        <div class="stat-card" style="padding:10px;">
+          <div class="stat-label">Inversión</div>
+          <div style="font-family:var(--display); font-size:16px; font-weight:800;">$${inv.toLocaleString()}</div>
+        </div>
+        <div class="stat-card" style="padding:10px;">
+          <div class="stat-label">Venta Est.</div>
+          <div style="font-family:var(--display); font-size:16px; font-weight:800; color:var(--green);">$${parseFloat(c.ventaEst).toLocaleString()}</div>
+        </div>
+        <div class="stat-card" style="padding:10px;">
+          <div class="stat-label">Gan. Est.</div>
+          <div style="font-family:var(--display); font-size:16px; font-weight:800; color:${ganColor};">$${ganEst.toLocaleString()}</div>
+        </div>
+      </div>
+      ${!isVendido ? `
+      <div class="gasto-row">
+        <input type="text" id="desc-${c.id}" placeholder="Descripción gasto">
+        <input type="number" id="val-${c.id}" placeholder="$">
+        <button onclick="addGastoReal(${c.id})">+</button>
+      </div>` : ''}
+      ${(c.gastosReales || []).length ? `
+      <div style="margin-top:8px; font-family:var(--mono); font-size:9px; color:var(--muted);">
+        ${c.gastosReales.map(g => `<span style="background:var(--surface2); padding:2px 8px; border-radius:4px; margin-right:4px; display:inline-block; margin-top:3px;">${g.desc}: $${g.monto}</span>`).join('')}
+      </div>` : ''}
+      ${c.notas ? `<div style="margin-top:8px; font-size:11px; color:var(--muted); font-style:italic;">${c.notas}</div>` : ''}
+      <button class="btn btn-danger" style="margin-top:10px; font-size:8px; padding:8px;" onclick="eliminarInv(${c.id})">Eliminar registro</button>
+    </div>`;
+  }).join('');
+
+  document.getElementById('stats-inventario').innerHTML = `
+    <div class="stat-label">Capital en Calle</div>
+    <div style="font-family:var(--display); font-size:28px; font-weight:900;">$${capitalActivo.toLocaleString()}</div>
+    <div style="font-family:var(--mono); font-size:9px; color:var(--muted); margin-top:4px;">${inventario.filter(c=>c.estado!=='vendido').length} unidades activas</div>
+  `;
+  renderFinanzas();
+}
+
+function calcInversion(c) {
+  return parseFloat(c.pujaMax||0) + parseFloat(c.fee||0) + parseFloat(c.traslado||0) + parseFloat(c.impo||0) + (c.gastosReales ? c.gastosReales.reduce((a,b)=>a+b.monto,0) : 0);
+}
+
+// ===== RENDER FINANZAS & DASHBOARD =====
+function renderFinanzas() {
+  const vendidos = inventario.filter(c => c.estado === 'vendido');
+  let totalInv = 0, totalVenta = 0;
+  const roiData = [], labels = [];
+
+  const tablaHtml = vendidos.map(c => {
+    const inv = calcInversion(c);
+    const vent = parseFloat(c.ventaEst);
+    const util = vent - inv;
+    const roi = inv > 0 ? ((util/inv)*100).toFixed(1) : 0;
+    totalInv += inv; totalVenta += vent;
+    labels.push(c.unidad.split(' ').slice(0,2).join(' '));
+    roiData.push(parseFloat(roi));
+    const color = util >= 0 ? 'var(--green)' : 'var(--red)';
+    return `<div class="fin-row">
+      <div>
+        <div style="font-family:var(--display); font-size:12px; font-weight:800; text-transform:uppercase;">${c.unidad}</div>
+        <div style="font-family:var(--mono); font-size:9px; color:var(--muted);">${c.fechaVenta || 'S/F'} · ROI: ${roi}%</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-family:var(--display); font-size:14px; font-weight:800; color:${color};">${util>=0?'+':''}$${util.toLocaleString()}</div>
+        <div style="font-family:var(--mono); font-size:9px; color:var(--muted);">$${inv.toLocaleString()} → $${vent.toLocaleString()}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  const utilTotal = totalVenta - totalInv;
+  const roi = totalInv > 0 ? ((utilTotal/totalInv)*100).toFixed(1) : 0;
+
+  document.getElementById('fin-inv-total').innerText = `$${totalInv.toLocaleString()}`;
+  document.getElementById('fin-utilidad') && (document.getElementById('fin-utilidad').innerText = `$${utilTotal.toLocaleString()}`);
+  document.getElementById('roi-bar').style.width = `${Math.min(Math.max(roi,0),100)}%`;
+  document.getElementById('roi-text').innerText = `${roi}%`;
+  document.getElementById('fin-count').innerText = vendidos.length;
+  document.getElementById('tabla-finanzas').innerHTML = tablaHtml || `<div class="empty-state" style="padding:24px;"><div class="empty-text">Sin ventas concretadas</div></div>`;
+
+  // Dashboard stats
+  document.getElementById('dash-utilidad').innerText = `$${utilTotal.toLocaleString()}`;
+  document.getElementById('dash-roi').innerText = `${roi}%`;
+  document.getElementById('dash-inv-count').innerText = inventario.filter(c=>c.estado!=='vendido').length;
+  document.getElementById('dash-vendidos').innerText = vendidos.length;
+
+  // Charts
+  renderCharts(labels, roiData, vendidos);
+}
+
+function renderCharts(labels, roiData, vendidos) {
+  const chartDefaults = {
+    plugins: { legend: { labels: { color: '#64748b', font: { family: 'Space Mono', size: 9 } } } },
+    scales: {
+      x: { ticks: { color: '#64748b', font: { family: 'Space Mono', size: 8 } }, grid: { color: '#2a2a3f' } },
+      y: { ticks: { color: '#64748b', font: { family: 'Space Mono', size: 8 } }, grid: { color: '#2a2a3f' } }
+    }
+  };
+
+  // ROI chart
+  const ctx1 = document.getElementById('chart-roi').getContext('2d');
+  if (chartRoi) chartRoi.destroy();
+  chartRoi = new Chart(ctx1, {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{
+        label: 'ROI %',
+        data: roiData,
+        backgroundColor: roiData.map(v => v >= 0 ? 'rgba(16,185,129,0.6)' : 'rgba(239,68,68,0.6)'),
+        borderColor: roiData.map(v => v >= 0 ? '#10b981' : '#ef4444'),
+        borderWidth: 1, borderRadius: 6
+      }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, ...chartDefaults }
+  });
+
+  // Inv vs Venta
+  const ctx2 = document.getElementById('chart-inv-vs-venta').getContext('2d');
+  if (chartInvVenta) chartInvVenta.destroy();
+  const invData = vendidos.map(c => calcInversion(c));
+  const ventaData = vendidos.map(c => parseFloat(c.ventaEst));
+  chartInvVenta = new Chart(ctx2, {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Inversión', data: invData, backgroundColor: 'rgba(124,58,237,0.5)', borderColor: '#7c3aed', borderWidth: 1, borderRadius: 4 },
+        { label: 'Venta', data: ventaData, backgroundColor: 'rgba(6,182,212,0.5)', borderColor: '#06b6d4', borderWidth: 1, borderRadius: 4 }
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false, ...chartDefaults }
+  });
+}
+
+// ===== MODAL PROSPECTO =====
+function openEditProspecto(id) {
+  editingId = id;
+  const p = prospectos.find(x => x.id === id);
+  document.getElementById('edit-titulo').innerText = p.unidad;
+  document.getElementById('edit-info-puja').innerHTML = `Millas: <b>${Number(p.millas).toLocaleString()}</b> · Puja Máx: <b style="color:var(--accent2);">$${Number(p.pujaMax).toLocaleString()}</b>`;
+  document.getElementById('edit-venta').value = p.ventaEst;
+  document.getElementById('edit-reparacion').value = p.reparacionEst;
+  document.getElementById('edit-ganancia').value = p.gananciaDeseada;
+  document.getElementById('edit-notas').value = p.notas || '';
+  renderTeamNotes(p);
+  document.getElementById('modal-edit').classList.add('open');
+}
+
+function renderTeamNotes(p) {
+  const notes = p.teamNotes || [];
+  document.getElementById('team-notes-list').innerHTML = notes.length ? notes.map(n => `
+    <div class="note-item">
+      <div class="note-author">${n.author}</div>
+      <div class="note-text">${n.text}</div>
+      <div class="note-time">${n.time}</div>
+    </div>`).join('') : '';
+}
+
+function addTeamNote() {
+  const author = document.getElementById('note-author').value;
+  const text = document.getElementById('note-text').value.trim();
+  if (!text) return;
+  const p = prospectos.find(x => x.id === editingId);
+  if (!p.teamNotes) p.teamNotes = [];
+  p.teamNotes.push({ author, text, time: new Date().toLocaleString() });
+  document.getElementById('note-text').value = '';
+  renderTeamNotes(p);
+  sync();
+}
+
+function applyEdit() {
+  const p = prospectos.find(x => x.id === editingId);
+  p.ventaEst = parseFloat(document.getElementById('edit-venta').value) || p.ventaEst;
+  p.reparacionEst = parseFloat(document.getElementById('edit-reparacion').value) || p.reparacionEst;
+  p.gananciaDeseada = parseFloat(document.getElementById('edit-ganancia').value) || p.gananciaDeseada;
+  p.notas = document.getElementById('edit-notas').value;
+  p.pujaMax = p.ventaEst - p.gananciaDeseada - p.reparacionEst - parseFloat(p.fee||0) - parseFloat(p.traslado||0) - parseFloat(p.impo||0);
+  sync();
+  closeModal('modal-edit');
+}
+
+// ===== INVENTARIO ACTIONS =====
+function toggleEstado(id) {
+  const c = inventario.find(x => x.id === id);
+  c.estado = c.estado === 'vendido' ? 'disponible' : 'vendido';
+  c.estado === 'vendido' ? (c.fechaVenta = new Date().toLocaleDateString()) : delete c.fechaVenta;
+  sync();
+}
+
+function handleFile(id, tipo) {
+  const file = document.getElementById(`file-${tipo}-${id}`).files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onloadend = () => {
+    const c = inventario.find(x => x.id === id);
+    if (!c.fotos) c.fotos = {};
+    c.fotos[tipo] = reader.result;
+    sync();
+  };
+  reader.readAsDataURL(file);
+}
+
+function addGastoReal(id) {
+  const desc = document.getElementById(`desc-${id}`).value;
+  const monto = parseFloat(document.getElementById(`val-${id}`).value) || 0;
+  if (!desc || monto <= 0) return;
+  const c = inventario.find(x => x.id === id);
+  if (!c.gastosReales) c.gastosReales = [];
+  c.gastosReales.push({ desc, monto });
+  document.getElementById(`desc-${id}`).value = '';
+  document.getElementById(`val-${id}`).value = '';
+  sync();
+}
+
+function comprar(id) {
+  const idx = prospectos.findIndex(p => p.id === id);
+  const unidad = prospectos.splice(idx, 1)[0];
+  unidad.gastosReales = [];
+  unidad.estado = 'disponible';
+  unidad.fotos = {};
+  inventario.push(unidad);
+  sync();
+  showTab('inv');
+}
+
+// ===== UTILS =====
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function eliminarPros(id) { if(confirm('¿Eliminar prospecto?')) { prospectos = prospectos.filter(p => p.id !== id); sync(); } }
+function eliminarInv(id) { if(confirm('¿Eliminar del inventario?')) { inventario = inventario.filter(i => i.id !== id); sync(); } }
+
+function sync() {
+  localStorage.setItem('pros_v3', JSON.stringify(prospectos));
+  localStorage.setItem('inv_v3', JSON.stringify(inventario));
+  renderProspectos();
+  renderInventario();
+}
+
+function showTab(tab) {
+  ['calc','pros','inv','dash'].forEach(t => {
+    document.getElementById('sec-' + t).classList.remove('active');
+    document.getElementById('btn-' + t).classList.remove('active');
+  });
+  document.getElementById('sec-' + tab).classList.add('active');
+  document.getElementById('btn-' + tab).classList.add('active');
+}
+
+// Load saved API key
+const savedKey = localStorage.getItem('anthropic_key');
+if (savedKey) document.getElementById('api-key').value = savedKey;
+
+sync();
+</script>
+
+</body>
+</html>
